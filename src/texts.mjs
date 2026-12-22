@@ -19,7 +19,7 @@ export const T = {
       ["Careful with your data", "We ask for what an app needs to work, explain in plain words what happens to it, and let you delete it."],
       ["Looked after", "We keep improving what we release, and questions and ideas come straight to the studio."]],
     coStudio: "About the studio", coApp: "Help with Panisto",
-    dl: ["Company", "Address", "Chamber of Commerce (KvK)"], country: "The Netherlands",
+    dl: ["Company", "Address", "Chamber of Commerce (KvK)", "VAT ID"], country: "The Netherlands",
     app: {
       title: "Panisto: Meal Planner & Shared Shopping List App",
       desc: "Panisto is a meal planner, recipe keeper and shared shopping list in one app. Plan dinners together, shop from one live list and cook step by step.",
@@ -66,7 +66,7 @@ export const T = {
       ["Zorgvuldig met je gegevens", "We vragen wat een app nodig heeft om te werken, leggen in gewone taal uit wat ermee gebeurt en laten je alles verwijderen."],
       ["Goed onderhouden", "We blijven verbeteren wat we uitbrengen, en vragen en ideeën komen direct bij de studio terecht."]],
     coStudio: "Over de studio", coApp: "Hulp bij Panisto",
-    dl: ["Bedrijf", "Adres", "KvK-nummer"], country: "Nederland",
+    dl: ["Bedrijf", "Adres", "KvK-nummer", "Btw-id"], country: "Nederland",
     app: {
       title: "Panisto: weekmenu-planner en gedeelde boodschappenlijst",
       desc: "Panisto is een weekmenu-planner, receptenapp en gedeelde boodschappenlijst in één. Plan samen, doe boodschappen met één lijst en kook stap voor stap.",

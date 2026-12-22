@@ -9,7 +9,7 @@ const SITE = "https://veliven.eu/"; // another address: change this; CNAME follo
 const APP = "https://panisto.app/";
 const UPDATED = "2026-12-22"; // sitemap lastmod: change when the texts change
 // Same details as BUSINESS in lib/legal.ts of the Panisto app. Only what the law asks for; never the D-U-N-S number.
-const BIZ = { name: "Veliven Studio", street: "Goudenstein 4", postcode: "6714 DB", place: "Ede", kvk: "76281442" };
+const BIZ = { name: "Veliven Studio", street: "Goudenstein 4", postcode: "6714 DB", place: "Ede", kvk: "76281442", vat: "NL003064327B73" };
 const OUT = new URL("../", import.meta.url).pathname;
 const LANGS = Object.keys(T);
 const base = (l) => (l === "en" ? "" : `${l}/`);
@@ -19,7 +19,7 @@ const V = createHash("sha256").update(css).digest("hex").slice(0, 8); // new add
 // ---- structured data: the studio, this site and the app are one connected story for search engines
 const ORG = { "@type": "Organization", "@id": `${SITE}#org`, name: BIZ.name, url: SITE, logo: `${SITE}assets/icon-512.png`, email: EMAIL,
   address: { "@type": "PostalAddress", streetAddress: BIZ.street, postalCode: BIZ.postcode, addressLocality: BIZ.place, addressCountry: "NL" },
-  identifier: { "@type": "PropertyValue", propertyID: "KvK", value: BIZ.kvk }, brand: { "@type": "Brand", name: "Panisto", url: APP } };
+  identifier: { "@type": "PropertyValue", propertyID: "KvK", value: BIZ.kvk }, vatID: BIZ.vat, brand: { "@type": "Brand", name: "Panisto", url: APP } };
 const appLd = (l) => ({ "@type": "MobileApplication", "@id": `${APP}#app`, name: "Panisto", url: APP + base(l), applicationCategory: "LifestyleApplication", operatingSystem: "Android, Web",
   description: T[l].app.desc, image: `${APP}assets/icon-512.png`, inLanguage: ["en", "nl", "de", "es", "fr"], creator: { "@id": `${SITE}#org` }, publisher: { "@id": `${SITE}#org` },
   screenshot: T[l].app.rows.map(([s]) => `${SITE}assets/panisto-${s}-${l}.webp`) });
@@ -110,7 +110,7 @@ const homeBody = (l, r) => { const t = T[l], alt = Object.fromEntries(t.app.rows
   <div><h2>${t.contact}</h2>
     <h3>${t.coStudio}</h3><a class="mail" href="mailto:${EMAIL}">${EMAIL}</a>
     <h3>${t.coApp}</h3><a class="mail" href="mailto:${APP_EMAIL}">${APP_EMAIL}</a></div>
-  <dl><div><dt>${t.dl[0]}</dt><dd>${BIZ.name}</dd></div><div><dt>${t.dl[1]}</dt><dd>${BIZ.street}<br>${BIZ.postcode} ${BIZ.place}<br>${t.country}</dd></div><div><dt>${t.dl[2]}</dt><dd>${BIZ.kvk}</dd></div></dl>
+  <dl><div><dt>${t.dl[0]}</dt><dd>${BIZ.name}</dd></div><div><dt>${t.dl[1]}</dt><dd>${BIZ.street}<br>${BIZ.postcode} ${BIZ.place}<br>${t.country}</dd></div><div><dt>${t.dl[2]}</dt><dd>${BIZ.kvk}</dd></div><div><dt>${t.dl[3]}</dt><dd>${BIZ.vat}</dd></div></dl>
 </div></section>`; };
 
 const appBody = (l, r) => { const t = T[l], a = t.app, home = `${r}${base(l)}`; return `<section class="app app-hero"><div class="wrap">
