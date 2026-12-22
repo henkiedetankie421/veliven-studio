@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://veliven.eu/</loc></url>
-  <url><loc>https://veliven.eu/nl/</loc></url>
-  <url><loc>https://veliven.eu/privacy/</loc></url>
-  <url><loc>https://veliven.eu/nl/privacy/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://veliven.eu/</loc><lastmod>2026-12-22</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://veliven.eu/"/><xhtml:link rel="alternate" hreflang="nl" href="https://veliven.eu/nl/"/></url>
+  <url><loc>https://veliven.eu/nl/</loc><lastmod>2026-12-22</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://veliven.eu/"/><xhtml:link rel="alternate" hreflang="nl" href="https://veliven.eu/nl/"/></url>
+  <url><loc>https://veliven.eu/panisto/</loc><lastmod>2026-12-22</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://veliven.eu/panisto/"/><xhtml:link rel="alternate" hreflang="nl" href="https://veliven.eu/nl/panisto/"/></url>
+  <url><loc>https://veliven.eu/nl/panisto/</loc><lastmod>2026-12-22</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://veliven.eu/panisto/"/><xhtml:link rel="alternate" hreflang="nl" href="https://veliven.eu/nl/panisto/"/></url>
+  <url><loc>https://veliven.eu/privacy/</loc><lastmod>2026-12-22</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://veliven.eu/privacy/"/><xhtml:link rel="alternate" hreflang="nl" href="https://veliven.eu/nl/privacy/"/></url>
+  <url><loc>https://veliven.eu/nl/privacy/</loc><lastmod>2026-12-22</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://veliven.eu/privacy/"/><xhtml:link rel="alternate" hreflang="nl" href="https://veliven.eu/nl/privacy/"/></url>
 </urlset>

@@ -1,153 +1,155 @@
 // Builds the Veliven Studio website into the repository root (GitHub Pages serves branch main, folder /).
-// Run: node src/build.mjs          Change SITE when the site gets its own domain (this also writes CNAME).
-import { mkdirSync, rmSync, writeFileSync, copyFileSync } from "node:fs";
+// Run: node src/build.mjs. Texts are in src/texts.mjs.
+import { mkdirSync, readFileSync, rmSync, writeFileSync, copyFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { DARK, LIGHT, iconSvg, markInline, markSvg, stackedSvg, wordInline } from "./logo.mjs";
+import { APP_EMAIL, EMAIL, T } from "./texts.mjs";
 
-const SITE = "https://veliven.eu/";
-const EMAIL = "info@veliven.eu";
+const SITE = "https://veliven.eu/"; // another address: change this; CNAME follows
+const APP = "https://panisto.app/";
+const UPDATED = "2026-12-22"; // sitemap lastmod: change when the texts change
 // Same details as BUSINESS in lib/legal.ts of the Panisto app. Only what the law asks for; never the D-U-N-S number.
-const BIZ = { name: "Veliven Studio", street: "Goudenstein 4", city: "6714 DB Ede", kvk: "76281442" };
+const BIZ = { name: "Veliven Studio", street: "Goudenstein 4", postcode: "6714 DB", place: "Ede", kvk: "76281442" };
 const OUT = new URL("../", import.meta.url).pathname;
-
-const T = {
-  en: {
-    other: ["nl", "Nederlands"], title: "Veliven Studio | Apps for everyday life",
-    desc: "Veliven Studio is an independent app studio in Ede, the Netherlands, and the maker of Panisto.",
-    skip: "Skip to content", nav: [["app", "Our app"], ["company", "Contact"]],
-    h1: "Apps that make everyday life easier.",
-    lead: "Veliven Studio is an independent app studio in the Netherlands. We design, build and look after our own apps.",
-    see: "See our app", contact: "Contact us",
-    appBig: "One place for your household's recipes, meals and groceries.",
-    appTxt: "Plan the week's dinners together, share one shopping list that everyone can tick off, and cook with every allergy and diet at the table in mind.",
-    visit: "Go to panisto.app", open: "Open in your browser", home: "", status: "Android app in testing, coming to Google Play.",
-    alt: ["The Today screen in Panisto, with tonight's dinner", "A shared shopping list in Panisto, sorted by aisle"],
-    waysH: "How we work",
-    ways: [["Easy to pick up", "We design for busy moments, when you have one hand free and little time to read."],
-      ["Careful with your data", "We ask for what an app needs to work, explain in plain words what happens to it, and let you delete it."],
-      ["Looked after", "We keep improving what we release, and questions and ideas come straight to the studio."]],
-    coH: "Contact", coP: "A question about one of our apps, or about the studio? Send us an email.",
-    dl: ["Company", "Address", "Chamber of Commerce (KvK)"], country: "The Netherlands",
-    privacy: "Privacy", updated: "Last updated: 22 December 2026",
-    priv: [["This website", "This website sets no cookies, has no analytics and loads nothing from other companies' servers. It is hosted on GitHub Pages. GitHub receives your IP address when you open a page and may keep it in its logs for security."],
-      ["When you email us", "We use your email address and message only to answer you."],
-      ["Our apps", `Panisto has its own <a href="https://panisto.app/privacy/">privacy policy</a>.`],
-      ["Who is responsible", `Veliven Studio is responsible for this website. For questions, or to see, correct or delete your data, write to <a href="mailto:${EMAIL}">${EMAIL}</a>. You can also complain to the Dutch data protection authority (Autoriteit Persoonsgegevens).`]],
-    nf: ["Page not found", "This page does not exist or has moved.", "Go to the home page"],
-  },
-  nl: {
-    other: ["en", "English"], title: "Veliven Studio | Apps voor het dagelijks leven",
-    desc: "Veliven Studio is een onafhankelijke appstudio in Ede en de maker van Panisto.",
-    skip: "Naar de inhoud", nav: [["app", "Onze app"], ["company", "Contact"]],
-    h1: "Apps die het dagelijks leven makkelijker maken.",
-    lead: "Veliven Studio is een onafhankelijke Nederlandse appstudio. We ontwerpen, bouwen en onderhouden onze eigen apps.",
-    see: "Bekijk onze app", contact: "Neem contact op",
-    appBig: "Eén plek voor de recepten, maaltijden en boodschappen van je huishouden.",
-    appTxt: "Plan samen het avondeten voor de week, deel één boodschappenlijst die iedereen kan afvinken en kook met alle allergieën en diëten aan tafel in gedachten.",
-    visit: "Naar panisto.app", open: "Open in je browser", home: "nl/", status: "De Android-app wordt getest en komt naar Google Play.",
-    alt: ["Het scherm Vandaag in Panisto, met het avondeten van vandaag", "Een gedeelde boodschappenlijst in Panisto, gesorteerd per schap"],
-    waysH: "Zo werken we",
-    ways: [["Meteen te gebruiken", "We ontwerpen voor drukke momenten, als je één hand vrij hebt en weinig tijd om te lezen."],
-      ["Zorgvuldig met je gegevens", "We vragen wat een app nodig heeft om te werken, leggen in gewone taal uit wat ermee gebeurt en laten je alles verwijderen."],
-      ["Goed onderhouden", "We blijven verbeteren wat we uitbrengen, en vragen en ideeën komen direct bij de studio terecht."]],
-    coH: "Contact", coP: "Een vraag over een van onze apps of over de studio? Stuur ons een e-mail.",
-    dl: ["Bedrijf", "Adres", "KvK-nummer"], country: "Nederland",
-    privacy: "Privacy", updated: "Laatst bijgewerkt: 22 december 2026",
-    priv: [["Deze website", "Deze website plaatst geen cookies, houdt geen statistieken bij en laadt niets van servers van andere bedrijven. De site staat op GitHub Pages. GitHub ontvangt je IP-adres als je een pagina opent en kan het voor de beveiliging in logbestanden bewaren."],
-      ["Als je ons mailt", "We gebruiken je e-mailadres en bericht alleen om je te antwoorden."],
-      ["Onze apps", `Panisto heeft een eigen <a href="https://panisto.app/nl/privacy/">privacybeleid</a>.`],
-      ["Wie is verantwoordelijk", `Veliven Studio is verantwoordelijk voor deze website. Heb je vragen, of wil je je gegevens inzien, verbeteren of verwijderen? Mail naar <a href="mailto:${EMAIL}">${EMAIL}</a>. Je kunt ook een klacht indienen bij de Autoriteit Persoonsgegevens.`]],
-    nf: ["Pagina niet gevonden", "Deze pagina bestaat niet of is verplaatst.", "Naar de startpagina"],
-  },
-};
+const LANGS = Object.keys(T);
 const base = (l) => (l === "en" ? "" : `${l}/`);
+const css = readFileSync(new URL("./style.css", import.meta.url));
+const V = createHash("sha256").update(css).digest("hex").slice(0, 8); // new address per version, so browsers never show old styles
 
-// r = path from this page back to the site root, so the site works on a project address and on its own domain.
-function page(l, sub, r, title, desc, body, { index = true, ld = "" } = {}) {
-  const t = T[l], [o, oName] = t.other, url = (x) => SITE + base(x) + sub, home = `${r}${base(l)}` || "./";
+// ---- structured data: the studio, this site and the app are one connected story for search engines
+const ORG = { "@type": "Organization", "@id": `${SITE}#org`, name: BIZ.name, url: SITE, logo: `${SITE}assets/icon-512.png`, email: EMAIL,
+  address: { "@type": "PostalAddress", streetAddress: BIZ.street, postalCode: BIZ.postcode, addressLocality: BIZ.place, addressCountry: "NL" },
+  identifier: { "@type": "PropertyValue", propertyID: "KvK", value: BIZ.kvk }, brand: { "@type": "Brand", name: "Panisto", url: APP } };
+const appLd = (l) => ({ "@type": "MobileApplication", "@id": `${APP}#app`, name: "Panisto", url: APP + base(l), applicationCategory: "LifestyleApplication", operatingSystem: "Android, Web",
+  description: T[l].app.desc, image: `${APP}assets/icon-512.png`, inLanguage: ["en", "nl", "de", "es", "fr"], creator: { "@id": `${SITE}#org` }, publisher: { "@id": `${SITE}#org` },
+  screenshot: T[l].app.rows.map(([s]) => `${SITE}assets/panisto-${s}-${l}.webp`) });
+const graph = (l, sub, title, desc, about, extra = []) => ({ "@context": "https://schema.org", "@graph": [ORG,
+  { "@type": "WebSite", "@id": `${SITE}#website`, name: BIZ.name, url: SITE, inLanguage: LANGS, publisher: { "@id": `${SITE}#org` } },
+  { "@type": "WebPage", "@id": `${SITE}${base(l)}${sub}#page`, url: SITE + base(l) + sub, name: title, description: desc, inLanguage: l, isPartOf: { "@id": `${SITE}#website` }, about: { "@id": about } }, ...extra] });
+
+const attr = (s) => s.replace(/&(?!\w+;)/g, "&amp;").replace(/"/g, "&quot;");
+
+/** One page. `r` is the path back to the site root. `noindex` is for the 404 page. */
+function page(l, sub, { title, desc, body, ld, og = "og", ogAlt, r = "../".repeat((base(l) + sub).split("/").length - 1), noindex = false }) {
+  const t = T[l], [o, oName] = t.other, url = (x) => SITE + base(x) + sub, home = `${r}${base(l)}` || "./", isHome = !sub && !noindex;
   return `<!doctype html>
 <html lang="${l}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>${title}</title>
-<meta name="description" content="${desc}">
-${index ? `<link rel="canonical" href="${url(l)}">
-<link rel="alternate" hreflang="en" href="${url("en")}">
-<link rel="alternate" hreflang="nl" href="${url("nl")}">
+<title>${attr(title)}</title>
+<meta name="description" content="${attr(desc)}">
+${noindex ? `<meta name="robots" content="noindex">` : `<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="${url(l)}">
+${LANGS.map((x) => `<link rel="alternate" hreflang="${x}" href="${url(x)}">`).join("\n")}
 <link rel="alternate" hreflang="x-default" href="${url("en")}">
-<meta property="og:title" content="${title}">
-<meta property="og:description" content="${desc}">
+<meta property="og:title" content="${attr(title)}">
+<meta property="og:description" content="${attr(desc)}">
 <meta property="og:url" content="${url(l)}">
-<meta property="og:image" content="${SITE}assets/og.png">
+<meta property="og:image" content="${SITE}assets/${og}.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${attr(ogAlt || t.ogAlt)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${BIZ.name}">
-<meta name="twitter:card" content="summary_large_image">` : `<meta name="robots" content="noindex">`}
+<meta property="og:locale" content="${t.locale}">
+<meta property="og:locale:alternate" content="${T[o].locale}">
+<meta name="twitter:card" content="summary_large_image">`}
 <meta name="theme-color" content="#F5F7FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161D29" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="${r}favicon.ico" sizes="48x48">
 <link rel="icon" href="${r}assets/mark.svg" type="image/svg+xml">
-<link rel="icon" href="${r}assets/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="${r}assets/icon-180.png">
 <link rel="preload" href="${r}assets/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${r}assets/style.css">${ld}
+<link rel="preload" href="${r}assets/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${r}assets/style.css?v=${V}">${ld ? `\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : ""}
 </head>
 <body>
 <a class="skip" href="#main">${t.skip}</a>
 <header class="top"><div class="wrap">
   <a class="brand" href="${home}" aria-label="${BIZ.name}">${markInline()}${wordInline()}</a>
-  <nav>${t.nav.map(([id, n]) => `<a href="${sub || !index ? home : ""}#${id}">${n}</a>`).join("")}</nav>
-  <a class="lang" href="${`${r}${base(o)}${sub}` || "./"}" lang="${o}" hreflang="${o}">${oName}</a>
+  <nav aria-label="${t.navLabel}"><a href="${r}${base(l)}panisto/"${sub === "panisto/" ? ' aria-current="page"' : ""}>Panisto</a><a class="wide" href="${isHome ? "" : home}#contact">${t.contact}</a><a class="lang" href="${r}${base(o)}${sub}" lang="${o}" hreflang="${o}" aria-label="${oName}"><span class="full">${oName}</span><span class="short">${o.toUpperCase()}</span></a></nav>
 </div></header>
 <main id="main">
 ${body}
 </main>
-<footer><div class="wrap"><span>© 2026 ${BIZ.name}</span><a href="${sub || !index ? home : ""}#company">${t.coH}</a><a href="${r}${base(l)}privacy/">${t.privacy}</a><a href="https://panisto.app/${t.home}">Panisto</a></div></footer>
+<footer><div class="wrap">
+  <div class="foot-brand"><a class="brand" href="${home}" aria-label="${BIZ.name}">${markInline()}${wordInline()}</a><p>© 2026 ${BIZ.name}<br>KvK ${BIZ.kvk}</p></div>
+  <nav aria-label="Panisto"><h2>Panisto</h2><a href="${r}${base(l)}panisto/">${t.more}</a><a href="${APP}${base(l)}">panisto.app</a><a href="${APP}app/">${t.open}</a></nav>
+  <nav aria-label="${t.company}"><h2>${t.company}</h2><a href="${isHome ? "" : home}#contact">${t.contact}</a><a href="${r}${base(l)}privacy/">${t.privacy}</a><a href="${r}${base(o)}${sub}" lang="${o}" hreflang="${o}">${oName}</a></nav>
+</div></footer>
 </body>
 </html>
-`;
+`.replace(/href=""/g, 'href="./"');
 }
 
-const homeBody = (l, r) => { const t = T[l]; return `<section class="hero"><div class="wrap">
+const phone = (r, s, l, alt, lazy = true) => `<figure class="phone"><div class="bar" aria-hidden="true"><span>9:41</span><i></i></div><img src="${r}assets/panisto-${s}-${l}.webp" alt="${attr(alt)}" width="1080" height="2340"${lazy ? ' loading="lazy" decoding="async"' : ""}></figure>`;
+const appName = (r, tag, text = "Panisto") => `<div class="app-name"><img src="${r}assets/panisto.svg" alt="" width="64" height="64"><${tag}>${text}</${tag}></div>`;
+
+const homeBody = (l, r) => { const t = T[l], alt = Object.fromEntries(t.app.rows.map(([s, , , a]) => [s, a])); return `<section class="hero"><div class="wrap">
   <div><h1>${t.h1}</h1><p class="lead">${t.lead}</p>
-  <div class="ctas"><a class="btn" href="#app">${t.see}</a><a class="plain" href="#company">${t.contact}</a></div></div>
+  <div class="ctas"><a class="btn" href="panisto/">${t.see}</a><a class="plain" href="#contact">${t.contactUs}</a></div></div>
   ${markInline("big")}
 </div></section>
-<section class="app" id="app"><div class="wrap">
+<section class="app"><div class="wrap">
   <div class="app-copy">
-    <div class="app-name"><img src="${r}assets/panisto.svg" alt="" width="64" height="64"><h2>Panisto</h2></div>
+    ${appName(r, "h2")}
     <p class="big">${t.appBig}</p>
     <p class="txt">${t.appTxt}</p>
-    <div class="ctas"><a class="btn" href="https://panisto.app/${t.home}">${t.visit}</a><a class="plain" href="https://panisto.app/app/">${t.open}</a></div>
+    <div class="ctas"><a class="btn" href="panisto/">${t.more}</a><a class="plain" href="${APP}${base(l)}">${t.visit}</a></div>
     <p class="status">${t.status}</p>
   </div>
-  <div class="phones"><img src="${r}assets/panisto-today-${l}.webp" alt="${t.alt[0]}" width="1080" height="2340"><img src="${r}assets/panisto-list-${l}.webp" alt="${t.alt[1]}" width="1080" height="2340"></div>
+  <div class="phones">${phone(r, "recipe", l, alt.recipe)}${phone(r, "list", l, alt.list)}</div>
 </div></section>
 <section class="ways"><div class="wrap">
   <h2>${t.waysH}</h2>
   <ul>${t.ways.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join("")}</ul>
 </div></section>
-<section class="company" id="company"><div class="wrap">
-  <div><h2>${t.coH}</h2><p>${t.coP}</p><a class="mail" href="mailto:${EMAIL}">${EMAIL}</a></div>
-  <dl><div><dt>${t.dl[0]}</dt><dd>${BIZ.name}</dd></div><div><dt>${t.dl[1]}</dt><dd>${BIZ.street}<br>${BIZ.city}<br>${t.country}</dd></div><div><dt>${t.dl[2]}</dt><dd>${BIZ.kvk}</dd></div></dl>
+<section class="company" id="contact"><div class="wrap">
+  <div><h2>${t.contact}</h2>
+    <h3>${t.coStudio}</h3><a class="mail" href="mailto:${EMAIL}">${EMAIL}</a>
+    <h3>${t.coApp}</h3><a class="mail" href="mailto:${APP_EMAIL}">${APP_EMAIL}</a></div>
+  <dl><div><dt>${t.dl[0]}</dt><dd>${BIZ.name}</dd></div><div><dt>${t.dl[1]}</dt><dd>${BIZ.street}<br>${BIZ.postcode} ${BIZ.place}<br>${t.country}</dd></div><div><dt>${t.dl[2]}</dt><dd>${BIZ.kvk}</dd></div></dl>
 </div></section>`; };
 
-const LD = `\n<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: BIZ.name, url: SITE, logo: `${SITE}assets/icon-512.png`, email: EMAIL,
-  address: { "@type": "PostalAddress", streetAddress: BIZ.street, postalCode: BIZ.city.slice(0, 7), addressLocality: BIZ.city.slice(8), addressCountry: "NL" },
-  identifier: { "@type": "PropertyValue", propertyID: "KvK", value: BIZ.kvk }, brand: { "@type": "Brand", name: "Panisto", url: "https://panisto.app/" } })}</script>`;
+const appBody = (l, r) => { const t = T[l], a = t.app, home = `${r}${base(l)}`; return `<section class="app app-hero"><div class="wrap">
+  <div class="app-copy">
+    ${appName(r, "p")}
+    <h1>${a.h1}</h1>
+    <p class="txt">${a.lead}</p>
+    <div class="ctas"><a class="btn" href="${APP}${base(l)}">${t.visit}</a><a class="plain" href="${APP}app/">${t.open}</a></div>
+    <p class="status">${t.status}</p>
+  </div>
+  <div class="phones">${phone(r, "plan", l, a.rows[1][3], false)}${phone(r, "list", l, a.rows[2][3], false)}</div>
+</div></section>
+<section class="rows"><div class="wrap"><h2>${a.rowsH}</h2>
+${a.rows.map(([s, h, p, alt]) => `<div class="row"><div><h3>${h}</h3><p>${p}</p></div><div class="stage">${phone(r, s, l, alt)}</div></div>`).join("\n")}
+</div></section>
+<section class="safe"><div class="wrap"><h2>${a.safeH}</h2><p>${a.safe}</p></div></section>
+<section class="facts"><div class="wrap"><h2>${a.factsH}</h2>
+  <div><dl>${a.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+  <p class="made">${a.made} <a href="${home}">${BIZ.name}</a>.</p></div>
+</div></section>`; };
+
 const write = (f, s) => { mkdirSync(OUT + f.replace(/[^/]*$/, ""), { recursive: true }); writeFileSync(OUT + f, s); };
 
-for (const l of ["en", "nl"]) {
-  const t = T[l], r = l === "en" ? "" : "../";
-  write(`${base(l)}index.html`, page(l, "", r, t.title, t.desc, homeBody(l, r), { ld: LD }));
-  write(`${base(l)}privacy/index.html`, page(l, "privacy/", `${r}../`, `${t.privacy} | ${BIZ.name}`, t.priv[0][1].split(". ")[0] + ".",
-    `<div class="wrap"><div class="text"><h1>${t.privacy}</h1><p>${t.updated}</p>${t.priv.map(([h, p]) => `<h2>${h}</h2><p>${p}</p>`).join("")}</div></div>`));
+for (const l of LANGS) {
+  const t = T[l], up = l === "en" ? "" : "../", crumb = (name, sub) => ({ "@type": "BreadcrumbList", itemListElement: [
+    { "@type": "ListItem", position: 1, name: BIZ.name, item: SITE + base(l) }, { "@type": "ListItem", position: 2, name, item: SITE + base(l) + sub }] });
+  write(`${base(l)}index.html`, page(l, "", { title: t.title, desc: t.desc, body: homeBody(l, up), ld: graph(l, "", t.title, t.desc, `${SITE}#org`, [appLd(l)]) }));
+  write(`${base(l)}panisto/index.html`, page(l, "panisto/", { title: t.app.title, desc: t.app.desc, body: appBody(l, `${up}../`), og: `og-panisto-${l}`, ogAlt: t.ogAppAlt,
+    ld: graph(l, "panisto/", t.app.title, t.app.desc, `${APP}#app`, [appLd(l), crumb("Panisto", "panisto/")]) }));
+  const pt = `${t.privacy} | ${BIZ.name}`;
+  write(`${base(l)}privacy/index.html`, page(l, "privacy/", { title: pt, desc: t.privDesc, ld: graph(l, "privacy/", pt, t.privDesc, `${SITE}#org`),
+    body: `<div class="wrap"><div class="text"><h1>${t.privacy}</h1><p>${t.updated}</p>${t.priv.map(([h, p]) => `<h2>${h}</h2><p>${p}</p>`).join("")}</div></div>` }));
 }
-// The 404 page can be shown at any depth, so its links are absolute from the site's path.
-const root = new URL(SITE).pathname, nf = (l) => T[l].nf;
-write("404.html", page("en", "", root, `${nf("en")[0]} | ${BIZ.name}`, nf("en")[1],
-  `<div class="wrap"><div class="text"><h1>${nf("en")[0]}</h1><p>${nf("en")[1]}</p><p><a href="${root}">${nf("en")[2]}</a></p><div lang="nl"><h2>${nf("nl")[0]}</h2><p>${nf("nl")[1]} <a href="${root}nl/">${nf("nl")[2]}</a></p></div></div></div>`, { index: false }));
+// The 404 page can be shown at any depth, so its links start at the site's root.
+const root = new URL(SITE).pathname, [en, nl] = [T.en.nf, T.nl.nf];
+write("404.html", page("en", "", { r: root, noindex: true, title: `${en[0]} | ${BIZ.name}`, desc: en[1],
+  body: `<div class="wrap"><div class="text"><h1>${en[0]}</h1><p>${en[1]}</p><p><a href="${root}">${en[2]}</a></p><div lang="nl"><h2>${nl[0]}</h2><p>${nl[1]} <a href="${root}nl/">${nl[2]}</a></p></div></div></div>` }));
 write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
-write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["", "nl/", "privacy/", "nl/privacy/"].map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join("\n")}\n</urlset>\n`);
+write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${["", "panisto/", "privacy/"].flatMap((p) => LANGS.map((l) => `  <url><loc>${SITE}${base(l)}${p}</loc><lastmod>${UPDATED}</lastmod>${LANGS.map((x) => `<xhtml:link rel="alternate" hreflang="${x}" href="${SITE}${base(x)}${p}"/>`).join("")}</url>`)).join("\n")}\n</urlset>\n`);
 const host = new URL(SITE).hostname;
 if (host.endsWith("github.io")) rmSync(`${OUT}CNAME`, { force: true }); else write("CNAME", `${host}\n`);
 copyFileSync(new URL("./style.css", import.meta.url), `${OUT}assets/style.css`);
