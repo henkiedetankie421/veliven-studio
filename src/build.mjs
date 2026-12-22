@@ -84,7 +84,7 @@ ${body}
 `.replace(/href=""/g, 'href="./"');
 }
 
-const phone = (r, s, l, alt, lazy = true) => `<figure class="phone"><div class="bar" aria-hidden="true"><span>9:41</span><i></i></div><img src="${r}assets/panisto-${s}-${l}.webp" alt="${attr(alt)}" width="1080" height="2340"${lazy ? ' loading="lazy" decoding="async"' : ""}></figure>`;
+const phone = (r, s, l, alt, lazy = true) => `<figure class="phone"><img src="${r}assets/panisto-${s}-${l}-720.webp" srcset="${r}assets/panisto-${s}-${l}-720.webp 720w, ${r}assets/panisto-${s}-${l}.webp 1440w" sizes="(max-width: 48rem) 14rem, 17rem" alt="${attr(alt)}" width="1440" height="3120"${lazy ? ' loading="lazy" decoding="async"' : ""}></figure>`;
 const appName = (r, tag, text = "Panisto") => `<div class="app-name"><img src="${r}assets/panisto.svg" alt="" width="64" height="64"><${tag}>${text}</${tag}></div>`;
 
 const homeBody = (l, r) => { const t = T[l], alt = Object.fromEntries(t.app.rows.map(([s, , , a]) => [s, a])); return `<section class="hero"><div class="wrap">

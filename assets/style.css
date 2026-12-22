@@ -68,19 +68,23 @@ a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 
 .app h1 { font-size: clamp(2rem, 3.9vw, 3.1rem); }
 .app-name p { font: 650 1.75rem/1.12 var(--display); letter-spacing: -.022em; }
 .phones { position: relative; align-self: stretch; min-height: 36rem; }
-.phones .phone { position: absolute; width: 16rem; }
+.phones .phone { position: absolute; }
 .phones .phone:nth-child(1) { left: 4%; top: 3.5rem; } .phones .phone:nth-child(2) { right: 0; top: 10rem; }
-.phone { background: #F8FAFC; border: 7px solid #0B1512; border-radius: 2.1rem; overflow: hidden; box-shadow: 0 24px 48px -20px rgb(0 0 0 / .45); }
-.phone img { display: block; width: 100%; height: auto; }
-.phone .bar { position: relative; display: flex; align-items: center; height: 1.75rem; padding: .2rem 1.1rem 0; color: #0F172A; font: 600 .72rem/1 var(--body); }
-.phone .bar i { position: absolute; left: 50%; top: .55rem; width: .65rem; height: .65rem; margin-left: -.325rem; border-radius: 50%; background: #0B1512; }
+/* A high-end Android phone (Galaxy S Ultra proportions): flat titanium edge, thin even black border, volume and power
+   buttons on the right. Everything scales with --w, the width of the phone. The captures (1440x3120) already contain the
+   status bar, camera hole and gesture bar. */
+.phone { --w: 16rem; position: relative; box-sizing: border-box; flex: none; width: var(--w); margin: 0; padding: calc(var(--w) * .017); border: calc(var(--w) * .013) solid transparent; border-radius: calc(var(--w) * .115); background: linear-gradient(#050706, #050706) padding-box, linear-gradient(100deg, #A9ADAA, #6C716E 12%, #8E9390 50%, #5B605D 88%, #9DA19E) border-box; box-shadow: 0 24px 48px -20px rgb(0 0 0 / .45); }
+.phone::before, .phone::after { content: ""; position: absolute; right: calc(var(--w) * -.021); width: calc(var(--w) * .008); border-radius: 0 calc(var(--w) * .006) calc(var(--w) * .006) 0; background: linear-gradient(90deg, #4E5350, #8C918E); }
+.phone::before { top: 19%; height: 10.5%; }
+.phone::after { top: 32.5%; height: 6%; }
+.phone img { display: block; width: 100%; height: auto; border-radius: calc(var(--w) * .087); }
 
 .rows { padding-block: clamp(4rem, 9vw, 7rem); }
 .rows .row { display: grid; grid-template-columns: 1fr 1.15fr; gap: 2rem clamp(2rem, 6vw, 5rem); align-items: center; margin-top: clamp(3rem, 6vw, 4.5rem); }
 .rows .row:nth-of-type(even) { grid-template-columns: 1.15fr 1fr; } .rows .row:nth-of-type(even) .stage { order: -1; }
 .rows h3 { font-size: clamp(1.375rem, 2.3vw, 1.75rem); } .rows .row p { color: var(--muted); margin-top: .9rem; max-width: 29rem; }
 .stage { height: 25rem; overflow: hidden; border-radius: 16px; background: var(--stage); display: flex; justify-content: center; }
-.stage .phone { width: 17rem; flex: none; height: max-content; margin-top: 2.75rem; }
+.stage .phone { --w: 17rem; height: max-content; margin-top: 2.75rem; }
 .safe { background: var(--green); color: var(--cream); padding-block: clamp(3.5rem, 7vw, 5.5rem); }
 .safe .wrap, .facts .wrap { display: grid; grid-template-columns: 1fr 1.5fr; gap: 1.5rem 3rem; align-items: start; }
 .safe p { color: var(--cream-2); font-size: 1.1875rem; max-width: 40rem; }
@@ -113,8 +117,8 @@ footer nav { display: flex; flex-direction: column; align-items: flex-start; } f
   .hero .wrap, .app .wrap, .ways .wrap, .company .wrap, .safe .wrap, .facts .wrap, .rows .row { grid-template-columns: 1fr; }
   .hero .wrap { gap: 2.5rem; padding-top: 1.5rem; } .hero .mark { order: -1; justify-self: start; width: 9.5rem; } .lead { font-size: 1.125rem; }
   .app .wrap { gap: 0; } .app-copy { padding-bottom: 2.5rem; }
-  .phones { min-height: 24rem; } .phones .phone { width: 12rem; } .phones .phone:nth-child(1) { left: 0; top: 0; } .phones .phone:nth-child(2) { top: 3.5rem; right: auto; left: 10.5rem; }
-  .rows .row:nth-of-type(even) { grid-template-columns: 1fr; } .rows .row:nth-of-type(even) .stage { order: 0; } .stage { height: 21rem; } .stage .phone { width: 14rem; margin-top: 2rem; }
+  .phones { min-height: 24rem; } .phones .phone { --w: 12rem; } .phones .phone:nth-child(1) { left: 0; top: 0; } .phones .phone:nth-child(2) { top: 3.5rem; right: auto; left: 10.5rem; }
+  .rows .row:nth-of-type(even) { grid-template-columns: 1fr; } .rows .row:nth-of-type(even) .stage { order: 0; } .stage { height: 21rem; } .stage .phone { --w: 14rem; margin-top: 2rem; }
   .ways .wrap { gap: 1.75rem; } .ways li { grid-template-columns: 1fr; padding-block: 1.25rem; } .company .wrap { gap: 2rem; }
   dl div { grid-template-columns: 7rem 1fr; }
   footer .wrap { grid-template-columns: 1fr 1fr; } .foot-brand { grid-column: 1 / -1; } footer nav a { padding-block: .6rem; }

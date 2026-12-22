@@ -11,9 +11,10 @@ await shot("og.png", 1200, 630, `<div style="width:380px;margin:113px auto">${st
 // Share pictures for the Panisto page: name, one line and two real screens.
 const { readFileSync } = await import("node:fs");
 const { T } = await import("./texts.mjs");
+const css = readFileSync(new URL("style.css", import.meta.url), "utf8"); // same phone frame as on the pages
 const data = (f, type) => `data:${type};base64,${readFileSync(out + f).toString("base64")}`;
 for (const l of Object.keys(T)) await shot(`og-panisto-${l}.png`, 1200, 630, `<style>@font-face{font-family:M;font-weight:100 900;src:url(${data("montserrat.woff2", "font/woff2")})}
 body{background:#0A3D2E;color:#F4EBD6;font-family:M;overflow:hidden}.t{position:absolute;left:72px;top:120px;width:560px}.t img{width:104px;border-radius:26px;box-shadow:0 0 0 2px rgb(244 235 214/.2)}.t b{display:block;font-size:76px;margin:22px 0 14px;letter-spacing:-.02em}.t p{font-size:36px;font-weight:600;line-height:1.25;color:#C9D3C6}
-.p{position:absolute;width:250px;border:8px solid #06281E;border-radius:32px;padding-top:14px;background:#F8FAFC;overflow:hidden}.p img{width:100%;display:block}</style>
-<div class="t"><img src="${data("panisto.svg", "image/svg+xml")}"><b>Panisto</b><p>${T[l].appBig}</p></div><div class="p" style="left:660px;top:70px"><img src="${data(`panisto-plan-${l}.webp`, "image/webp")}"></div><div class="p" style="left:930px;top:150px"><img src="${data(`panisto-list-${l}.webp`, "image/webp")}"></div>`);
+${css.slice(css.indexOf(".phone {"), css.indexOf(".phone img")).trim()} .phone{--w:262px;position:absolute;box-shadow:0 24px 60px -16px rgb(0 0 0/.6)}.phone img{width:100%;display:block;border-radius:calc(var(--w)*.087)}</style>
+<div class="t"><img src="${data("panisto.svg", "image/svg+xml")}"><b>Panisto</b><p>${T[l].appBig}</p></div><div class="phone" style="left:640px;top:70px"><img src="${data(`panisto-plan-${l}.webp`, "image/webp")}"></div><div class="phone" style="left:918px;top:150px"><img src="${data(`panisto-list-${l}.webp`, "image/webp")}"></div>`);
 await b.close();
