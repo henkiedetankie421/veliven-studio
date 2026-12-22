@@ -124,9 +124,10 @@ const appBody = (l, r) => { const t = T[l], a = t.app, home = `${r}${base(l)}`; 
   <div class="phones">${phone(r, "plan", l, a.rows[1][3], false)}${phone(r, "list", l, a.rows[2][3], false)}</div>
 </div></section>
 <section class="rows"><div class="wrap"><h2>${a.rowsH}</h2>
-${a.rows.map(([s, h, p, alt]) => `<div class="row"><div><h3>${h}</h3><p>${p}</p></div><div class="stage">${phone(r, s, l, alt)}</div></div>`).join("\n")}
-</div></section>
-<section class="safe"><div class="wrap"><h2>${a.safeH}</h2><p>${a.safe}</p></div></section>
+<div class="panels">
+${a.rows.map(([s, h, p, alt, more]) => `<div class="panel"><div class="copy"><h3>${h}</h3><p>${p}</p>${more ? `<a href="${APP}${base(l)}${more[0]}">${more[1]}</a>` : ""}</div><div class="cut">${phone(r, s, l, alt)}</div></div>`).join("\n")}
+</div></div></section>
+<section class="safe"><div class="wrap"><div><h2>${a.safeH}</h2><p>${a.safe}</p><a href="${APP}${base(l)}${a.safeLink[0]}">${a.safeLink[1]}</a></div><div class="cut">${phone(r, "allergy", l, a.safeAlt)}</div></div></section>
 <section class="facts"><div class="wrap"><h2>${a.factsH}</h2>
   <div><dl>${a.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
   <p class="made">${a.made} <a href="${home}">${BIZ.name}</a>.</p></div>
