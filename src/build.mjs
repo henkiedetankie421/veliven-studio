@@ -3,8 +3,8 @@
 import { mkdirSync, rmSync, writeFileSync, copyFileSync } from "node:fs";
 import { DARK, LIGHT, iconSvg, markInline, markSvg, stackedSvg, wordInline } from "./logo.mjs";
 
-const SITE = "https://henkiedetankie421.github.io/veliven-studio/";
-const EMAIL = "support@panisto.app";
+const SITE = "https://veliven.eu/";
+const EMAIL = "info@veliven.eu";
 // Same details as BUSINESS in lib/legal.ts of the Panisto app. Only what the law asks for; never the D-U-N-S number.
 const BIZ = { name: "Veliven Studio", street: "Goudenstein 4", city: "6714 DB Ede", kvk: "76281442" };
 const OUT = new URL("../", import.meta.url).pathname;
