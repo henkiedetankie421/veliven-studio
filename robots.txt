@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://henkiedetankie421.github.io/veliven-studio/sitemap.xml
