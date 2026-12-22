@@ -69,6 +69,7 @@ function page(l, sub, r, title, desc, body, { index = true, ld = "" } = {}) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>${title}</title>
 <meta name="description" content="${desc}">
 ${index ? `<link rel="canonical" href="${url(l)}">
@@ -150,7 +151,7 @@ write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="htt
 const host = new URL(SITE).hostname;
 if (host.endsWith("github.io")) rmSync(`${OUT}CNAME`, { force: true }); else write("CNAME", `${host}\n`);
 copyFileSync(new URL("./style.css", import.meta.url), `${OUT}assets/style.css`);
-write("assets/mark.svg", markSvg(LIGHT));
+write("assets/mark.svg", markSvg(LIGHT, DARK)); // browser tab icon, follows dark mode
 write("assets/logo.svg", stackedSvg(LIGHT));
 write("assets/logo-dark.svg", stackedSvg(DARK));
 write("assets/icon.svg", iconSvg());

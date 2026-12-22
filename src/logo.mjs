@@ -28,7 +28,10 @@ const ORDER = ["shade", "sage", "ink", "dusk"], BACK = new Set(["shade", "sage"]
 const paths = (c) => ORDER.map((k) => `<path fill="${c[k]}"${BACK.has(k) ? ` stroke="${c[k]}" stroke-width="3" stroke-linejoin="round"` : ""} d="${PIECES[k]}"/>`).join("");
 /** Mark whose colours follow the page (CSS variables --m-ink etc.). */
 export const markInline = (cls = "") => `<svg class="mark ${cls}" viewBox="0 0 ${W} ${H.toFixed(0)}" aria-hidden="true">${ORDER.map((k) => `<path class="m-${k}" d="${PIECES[k]}"/>`).join("")}</svg>`;
-export const markSvg = (c = LIGHT) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H.toFixed(0)}">${paths(c)}</svg>`;
+export const markSvg = (c = LIGHT, dark = null) => {
+  const css = dark ? `<style>@media (prefers-color-scheme:dark){${ORDER.map((k) => `[fill="${c[k]}"]{fill:${dark[k]};${BACK.has(k) ? `stroke:${dark[k]}` : ""}}`).join("")}}</style>` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H.toFixed(0)}">${css}${paths(c)}</svg>`;
+};
 /** Square icon with a background, for app icons and Play. */
 export const iconSvg = (bg = "#F5F7FA", c = LIGHT, scale = 0.6) => {
   const s = (1024 * scale) / W;
